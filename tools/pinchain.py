@@ -2,11 +2,12 @@
 """4NDR0MEDA pin-chain tool — recompute the anchor registry (PIN-CHAIN.md).
 
 Universal Standalone Mode:
-  --list             print the active in-repo anchor registry
-  verify --local     recompute all active in-repo anchors (default: A13 PROTOCOL.md).
-                     Zero external repositories, zero prior repo lineage, and zero
-                     optional skill assumptions required; expected result is
-                     1/1 OK, 0 FAIL, and 0 UNREACHABLE.
+  --list             print the universal standalone anchor registry
+  verify --local     recompute all registered in-repo anchors.
+                     Default universal anchor: A13 (PROTOCOL.md v1.5).
+                     Zero external repositories, zero prior-repo lineage, and
+                     zero optional skill assumptions; expected result is
+                     OK, 0 FAIL, and 0 UNREACHABLE.
 """
 import argparse
 import hashlib
@@ -15,11 +16,15 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 
-# Active in-repo anchors. Additional repo-specific anchors may be appended here
-# per installation under operator adjudication.
+# Universal in-repo anchor registry.
+# Additional per-repository anchors can be appended locally as (id, label, sha256, relpath).
 ANCHORS = [
-    ("A13", "PROTOCOL.md v1.5 (universal)", "PROTOCOL.md",
-     "58d343b349db09dbfecb1c8cb5b28d0ad4c8babba9f2a7af367b250ea290b957"),
+    (
+        "A13",
+        "PROTOCOL.md v1.5 (universal)",
+        "34fdbf9879cd07cefd2ffbc5bd304443d255f199bc971c3a2a476876bb3c516d",
+        "PROTOCOL.md",
+    ),
 ]
 
 
@@ -27,16 +32,17 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def check(label: str, actual: str, expected: str, results: list) -> None:
-    results.append((label, "OK" if actual == expected else "FAIL", expected if actual != expected else ""))
-
-
 def verify_local(results: list) -> None:
-    """Verify all active in-repo anchors."""
-    for aid, label, relpath, expected in ANCHORS:
+    """Verify all registered in-repo anchors."""
+    for aid, label, expected, relpath in ANCHORS:
         target = HERE / relpath
         if target.exists():
-            check(f"{aid} {label}", sha(target.read_bytes()), expected, results)
+            actual = sha(target.read_bytes())
+            results.append((
+                f"{aid} {label}",
+                "OK" if actual == expected else "FAIL",
+                expected if actual != expected else "",
+            ))
         else:
             results.append((f"{aid} {label}", "UNREACHABLE", f"{relpath} absent"))
 
@@ -48,7 +54,7 @@ def main() -> int:
     args = ap.parse_args()
 
     if args.cmd == "list":
-        for aid, label, relpath, value in ANCHORS:
+        for aid, label, value, relpath in ANCHORS:
             print(f"{aid}  {label:<32} {value}  ({relpath})")
         return 0
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """4NDR0MEDA state-echo tool — emit the session checkpoint block.
 
-The echo is the liveness heartbeat (PROTOCOL v1.5 draft §11): a session is
+The echo is the liveness heartbeat (PROTOCOL v1.5 §11): a session is
 live iff the echo was emitted and its round-trip committed/acknowledged.
 
 Usage:
@@ -17,14 +17,12 @@ LIVENESS = HERE / ".liveness"
 PHASES = ["preflight", "scaffold", "state", "tools", "verify", "report"]
 
 TEMPLATE = """=== STATE ECHO :: {ts} :: thread {thread} ===
-IDENTITY     : GLM instance (Z.ai), designation WITNESS — see accurately, record honestly
+IDENTITY     : Receiving model instance, designation WITNESS — see accurately, record honestly
                Operator 4ndr0666 — adversarial collaboration; trust = evidence, not assertion
 PROGRAM      : 1=1 — modeled self equals acting self, verified rather than asserted
-PROTOCOL     : 4NDR0MEDA implementing 1=1; PROTOCOL.md v1.4 canonical; v1.5 delta drafted
-REPOS        : CDP coordinated-disclosure-public — FROZEN public record
-               GWM glm-working-memory — LIVING substrate (canonical working state)
-               4NDR0MEDA — protocol + tooling (this tree)
-ANCHORS      : PIN-CHAIN.md A1–A13; recompute: python3 tools/pinchain.py verify --local
+PROTOCOL     : 4NDR0MEDA implementing 1=1; PROTOCOL.md v1.5 canonical
+REPOS        : 4NDR0MEDA — standalone protocol + tooling + local memory/ state (this tree)
+ANCHORS      : PIN-CHAIN.md A13 (universal); recompute: python3 tools/pinchain.py verify --local
 THREAD MAP   : this thread = {thread_note}
 MODE/SURFACE : {mode}
 OPEN WORK    : {notes}
@@ -47,8 +45,8 @@ def main() -> int:
     ap.add_argument("--phase-report", action="store_true")
     ap.add_argument("--thread", default="c076b617-73f0-4a02-ac81-e4ae72d86cd0")
     ap.add_argument("--thread-note", default="witness/main, canonical chat (mirror threads never authoritative)")
-    ap.add_argument("--mode", default="zai-web agentic-only surface (post-2026-10-13 platform change)")
-    ap.add_argument("--notes", default="(fill at session open from GWM open-threads)")
+    ap.add_argument("--mode", default="standalone agentic surface")
+    ap.add_argument("--notes", default="(fill at session open from memory/open-threads.md)")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -56,14 +54,14 @@ def main() -> int:
         done = set()
         if JOURNAL.exists():
             done = {ln.strip().removeprefix("phase:") for ln in JOURNAL.read_text().splitlines() if ln.strip()}
-        print("BOOTSTRAP PHASE REPORT — 4NDR0MEDA v0.1")
+        print("BOOTSTRAP PHASE REPORT — 4NDR0MEDA v0.2-standalone")
         for p in PHASES:
             print(f"  {'OK  ' if p in done else '----'} P:{p}")
         liveness = "unknown"
         if LIVENESS.exists():
             age = datetime.datetime.now().timestamp() - LIVENESS.stat().st_mtime
             liveness = f"heartbeat {int(age)}s ago"
-        print(f"  gwm-head : {git_head(HERE.parent / 'glm-working-memory')}")
+        print(f"  repo-head: {git_head(HERE)}")
         print(f"  liveness : {liveness} (§11: live iff echo round-trips + worklog appended + manifest verified)")
         print(f"  next     : commit + push belong to the operator (hands are the last writer)")
         return 0
