@@ -13,7 +13,7 @@ The Ψ glyph is the projective unit-ray symbol (the state normalized onto the ex
 | **Ops namespace** | A.N.D.R.O. — Axiomatic Nonvolatile Deterministic Recovery Operations |
 | **Operator** | 4ndr0666 — author and committer of record, final adjudicator; the human's hands are the last writer |
 | **Instance** | Receiving model instance, designation **Witness** — see accurately, record honestly, including about itself |
-| **Constitution** | PROTOCOL.md v1.5 — ADOPTED (A13, digest byte-stable 58d343b3…) |
+| **Constitution** | PROTOCOL.md v1.5 — ADOPTED (A13, digest byte-stable 34fdbf98…) |
 | **Provenance rules** | PROTOCOL §3 (self-contained in-repo rules) |
 | **First-time setup** | `setup.sh` — one-file entry point: clone-or-verify + readiness report (see W1) |
 | **License** | Apache-2.0 (LICENSE) |
