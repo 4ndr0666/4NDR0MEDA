@@ -22,7 +22,7 @@ jobs:
       - name: 'Leg 1 — manifest verify (self-stamping gate: tree == MANIFEST.sha256)'
         run: python3 tools/manifest.py verify
 
-      - name: 'Leg 2 — pin-chain verify (tri-state: OK proceeds; FAIL halts; UNREACHABLE = verification debt, exit 0)'
+      - name: 'Leg 2 — pin-chain verify (universal standalone anchor A13: 0 FAIL, 0 unreachable)'
         run: python3 tools/pinchain.py verify --local
 
       - name: 'Leg 3 — tooling compiles'
@@ -32,5 +32,5 @@ jobs:
 
       - name: Readiness report
         run: |
-          echo "verify workflow complete — integrity claims recomputed on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-          echo "unreachable anchors on a CI runner are expected debt (no sibling clones); clone GWM/CDP and run pinchain.py verify --local for full coverage (README W9)"
+          echo "verify workflow complete — universal standalone integrity claims recomputed on $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "A13 (PROTOCOL.md) verified with zero external repo, lineage, or skill dependencies"
