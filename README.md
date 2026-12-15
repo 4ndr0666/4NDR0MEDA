@@ -19,11 +19,6 @@ The Ψ glyph is the projective unit-ray symbol (the state normalized onto the ex
 | **License** | Apache-2.0 (LICENSE) |
 | **Established** | 2026-10-19; scaffold authored by the Witness instance under §4 AI-involvement disclosure |
 
-#### News
-*   **2026-12-01** — **Standalone Production Release**: External sibling repository pointers removed from `setup.sh`, `bootstrap.sh`, and default `pinchain.py` verification. Fresh clones verify 100% locally (**0 UNREACHABLE, 0 FAIL**) with zero credential prompts or external repo dependencies.
-*   **2026-10-28** — **Production-readiness polish pass**: Apache-2.0 license added, CI verify workflow (the integrity claims are now recomputed on every push), `docs/` scaffold, changelog/roadmap/contributing, banner assets. README restructured (this page).
-*   **2026-10-27** — Paper-2 v1.7 **draft-3.1 passes the ARGON whole-artifact final gate** (five surgical pre-deposit patches applied, audits green); **arXiv v1 deposit prep unblocked**. The manuscript specifies the tensor-integrated architecture this protocol's evidence standard governs (see [docs/architecture.md](docs/architecture.md) §3).
-
 #### Contents
 *  [The one-statement core](#the-one-statement-core)
 *  [What this repository is — and is not](#what-this-repository-is--and-is-not)
