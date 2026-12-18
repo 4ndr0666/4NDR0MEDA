@@ -4,6 +4,7 @@ Everything in `docs/` is part of the repository tree and therefore rides `MANIFE
 | ------ | ------ |
 | [architecture.md](architecture.md) | The standalone single-repo architecture, the two-layers distinction (protocol vs. tensor-integrated architecture), and how the layers interlock |
 | [verification.md](verification.md) | The verification grammar in brief: evidence tiers, tri-state anchors, the receipt discipline, and what a continuity claim actually asserts |
+| [TRANSMISSION-WRAPPER.md](TRANSMISSION-WRAPPER.md) | Official AFT-1/AFT-2 transmission wrappers (`PROTOCOL.md` §3) and `./setup.sh --wrapper` usage |
 
 #### Where to start
 *   **New here?**  The [README](../README.md) is the comprehensive guide — quickstart, the per-file repository map, and workflows W1–W9.

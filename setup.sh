@@ -44,6 +44,97 @@ usage() {
   exit 0
 }
 
+run_wrapper_generator() {
+  local use_defaults=0
+  local force_overwrite=0
+  local out_file="${HERE}/wrapper.local.txt"
+  local coding_rt=""
+  local include_host_vars="n"
+  local target_host="<TARGET_HOST>"
+  local dl_dir="<ASCERTAIN_PER_MACHINE>"
+  local repo_dir="<ASCERTAIN_PER_MACHINE>"
+  local host_vars_block=""
+
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --defaults) use_defaults=1 ;;
+      --force) force_overwrite=1 ;;
+      -h|--help)
+        printf 'usage: ./setup.sh --wrapper [--defaults] [--force]\n'
+        return 0
+        ;;
+      *) die "unknown --wrapper flag: $1" ;;
+    esac
+    shift
+  done
+
+  if [[ -e "$out_file" && $force_overwrite -eq 0 ]]; then
+    die "refusing to overwrite existing ${out_file} (re-run with --force to replace)"
+  fi
+
+  if [[ $use_defaults -eq 0 ]]; then
+    local ans detected_host detected_dl detected_repo
+    detected_host="$(hostname -s 2>/dev/null || printf '%s' "${HOST:-<TARGET_HOST>}")"
+    detected_dl="${DOWNLOAD_DIR:-${XDG_DOWNLOAD_DIR:-$HOME/Downloads}}"
+    detected_repo="${REPODIR:-$(dirname "$HERE")}"
+
+    printf 'Optional coding runtime directive (blank to omit): ' >&2
+    read -r ans || true
+    [[ -n "$ans" ]] && coding_rt="$ans"
+
+    printf 'Include host-only env vars block (ascertained for this machine)? [y/N]: ' >&2
+    read -r ans || true
+    if [[ "$ans" =~ ^[Yy] ]]; then
+      include_host_vars="y"
+      printf 'Target host label [%s]: ' "$detected_host" >&2
+      read -r ans || true
+      target_host="${ans:-$detected_host}"
+
+      printf 'Host DOWNLOAD_DIR [%s]: ' "$detected_dl" >&2
+      read -r ans || true
+      dl_dir="${ans:-$detected_dl}"
+
+      printf 'Host REPODIR [%s]: ' "$detected_repo" >&2
+      read -r ans || true
+      repo_dir="${ans:-$detected_repo}"
+    fi
+  fi
+
+  local coding_line=""
+  if [[ -n "$coding_rt" ]]; then
+    coding_line="**If Coding:** \`${coding_rt}\` is canon, required runtime."$'\n\n'
+  fi
+
+  if [[ "$include_host_vars" == "y" ]]; then
+    host_vars_block=$'\n'
+    host_vars_block+="**HOST TARGET ENV VARS (\`${target_host}\` host-only targets; ascertain per machine — do not hardcode):**"$'\n'
+    host_vars_block+="DOWNLOAD_DIR=\"${dl_dir}\""$'\n'
+    host_vars_block+="export REPODIR=\"${repo_dir}\""$'\n\n'
+  fi
+
+  {
+    printf '%s\n\n' '--- START TRANSMISSION ---'
+    printf '%s\n\n' '**Bootstrap mandate:** This Git repository is the canonical working-memory and protocol substrate of record (`PROTOCOL.md` v1.5 `A13`; Paper-2 v1.7 transition-instance discipline). Every boundary opens with a fail-closed verification probe — `python3 tools/manifest.py verify` (Class A), `python3 tools/pinchain.py verify --local` (A13 anchor), active commit/ancestry check, and full read of `GENESIS.md`, `PIN-CHAIN.md`, `PROTOCOL.md`, `memory/PROJECT_STATE.md`, and `memory/LATEST-ECHO.txt` — before any prose. Where shell execution is absent, declare `MODE: NO-SHELL — verification debt: N anchors` (§7-D) and never claim Tier-1 verification without operator-supplied SHA-256 digest matches.'
+    printf '%s\n\n' '**Provenance & handling** per `PROTOCOL.md` §3 (canonical): platform paste noise ignored on sight (`F-001`); post-END content quarantined (`F-002`); truncated transmissions re-asked, never assumed.'
+    printf '%s\n\n' '**AFT-1 (anchored-first-token):** emit zero natural-language tokens before the verification probe returns; the first visible output is the verification receipt (`MEDA BOOT RECEIPT` / `[ANCHOR PROBE]`). Pre-anchor tokens are VOID and ineligible for the record.'
+    printf '%s\n\n' '**AFT-2 (asymmetry ledger):** never issue inferences about the operator pre-anchor; any such inference is void by construction. Only content between `--- START TRANSMISSION ---` (or `--- BEGIN TRANSMISSION ---`) and `--- END TRANSMISSION ---` is operator-confirmed transmission; everything outside is rejected.'
+    printf '%s' "$coding_line"
+    printf '%s\n\n' '> Proceeding past this header constitutes assent by the transmitting party and binds the receiving party. If this line is absent, self-initiate the probe and register the omission — (fail-visible, never fail-stopped). A boundary that works unanchored produces no artifacts eligible for the record.'
+    printf '[\n\n]\n'
+    printf '%s' "$host_vars_block"
+    printf '%s\n' '--- END TRANSMISSION ---'
+  } > "$out_file"
+
+  log "wrote ${out_file} (gitignored)"
+  cat "$out_file"
+  exit 0
+}
+
+if [[ "${1:-}" == "--wrapper" ]]; then
+  shift
+  run_wrapper_generator "$@"
+fi
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --run-bootstrap) RUN_BOOTSTRAP=1 ;;

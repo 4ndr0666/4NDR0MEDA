@@ -20,3 +20,7 @@ venv/
 *.tmp
 *.bak
 .DS_Store
+
+# Local generated transmission wrappers (host-specific)
+wrapper.local.txt
+*.local.txt

@@ -15,7 +15,7 @@ from pathlib import Path
 
 MANIFEST = "MANIFEST.sha256"
 EXCLUDE_DIRS = {".git", "__pycache__", "memory", "dist", ".tmp-drill"}
-EXCLUDE_FILES = {MANIFEST, ".bootstrap-journal", ".liveness"}
+EXCLUDE_FILES = {MANIFEST, ".bootstrap-journal", ".liveness", "wrapper.local.txt"}
 EXCLUDE_SUFFIX = {".pyc"}
 
 
